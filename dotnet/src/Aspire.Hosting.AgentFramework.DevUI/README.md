@@ -117,6 +117,20 @@ You can specify a fixed host port for the DevUI web interface:
 builder.AddDevUI("devui", port: 8090);
 ```
 
+## Polyglot AppHosts
+
+`AddDevUI` and `WithAgentService` are exported through the Aspire Type System (ATS), so DevUI can also be used from non-C# AppHosts such as TypeScript. Add the integration with `aspire add Aspire.Hosting.AgentFramework.DevUI`, then call the generated APIs:
+
+```typescript
+const devui = await builder
+    .addDevUI("devui", { port: 8090 })
+    .withAgentService(writerAgent, {
+        agents: [{ id: "writer", description: "Writes short stories" }],
+        entityIdPrefix: "writer"
+    })
+    .waitFor(writerAgent);
+```
+
 ## Additional documentation
 
 * https://github.com/microsoft/agent-framework

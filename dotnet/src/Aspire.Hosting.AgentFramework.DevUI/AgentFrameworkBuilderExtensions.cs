@@ -42,10 +42,24 @@ public static class AgentFrameworkBuilderExtensions
     /// matches their requirements. A shared development credential is not a per-user isolation identity.
     /// </para>
     /// </remarks>
+    /// <ats-remarks>
+    /// DevUI is a web-based interface for testing and debugging AI agents using the OpenAI Responses protocol.
+    /// When agent services are added to it, it aggregates agents from multiple backend services
+    /// and provides a unified testing interface.
+    /// The aggregator runs as an in-process reverse proxy within the AppHost, requiring no external container image.
+    /// It serves the DevUI frontend from embedded resources in Microsoft.Agents.AI.DevUI and
+    /// aggregates entity listings from all backends.
+    /// This resource is excluded from the deployment manifest as it is intended for development use only.
+    /// Keep the UI and aggregator accessible only to trusted developers. Adding this resource does not
+    /// configure authentication, endpoint authorization, or per-user isolation on backend agent services.
+    /// Protect independently reachable backends separately, and ensure any client/proxy credential flow
+    /// matches their requirements. A shared development credential is not a per-user isolation identity.
+    /// </ats-remarks>
     /// <param name="builder">The <see cref="IDistributedApplicationBuilder"/>.</param>
     /// <param name="name">The name to give the resource.</param>
     /// <param name="port">The host port for the DevUI web interface. If not specified, a random port will be assigned.</param>
     /// <returns>A reference to the <see cref="IResourceBuilder{T}"/> for chaining.</returns>
+    /// <ats-returns>A reference to the DevUI resource builder for chaining.</ats-returns>
     /// <example>
     /// <code>
     /// var devui = builder.AddDevUI("devui")
@@ -53,9 +67,10 @@ public static class AgentFrameworkBuilderExtensions
     ///     .WithAgentService(pythonAgent);
     /// </code>
     /// </example>
+    [AspireExport]
     public static IResourceBuilder<DevUIResource> AddDevUI(
         this IDistributedApplicationBuilder builder,
-        string name,
+        [ResourceName] string name,
         int? port = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -162,6 +177,7 @@ public static class AgentFrameworkBuilderExtensions
     /// If not specified, the resource name will be used as the prefix.
     /// </param>
     /// <returns>A reference to the <see cref="IResourceBuilder{T}"/> for chaining.</returns>
+    /// <ats-returns>A reference to the DevUI resource builder for chaining.</ats-returns>
     /// <example>
     /// <code>
     /// var writerAgent = builder.AddProject&lt;Projects.WriterAgent&gt;("writer-agent");
@@ -174,6 +190,7 @@ public static class AgentFrameworkBuilderExtensions
     ///     .WaitFor(editorAgent);
     /// </code>
     /// </example>
+    [AspireExport]
     public static IResourceBuilder<DevUIResource> WithAgentService<TSource>(
         this IResourceBuilder<DevUIResource> builder,
         IResourceBuilder<TSource> agentService,

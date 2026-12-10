@@ -2,6 +2,7 @@
 
 using System;
 using System.Linq;
+using System.Reflection;
 using Aspire.Hosting.ApplicationModel;
 using Moq;
 
@@ -537,6 +538,46 @@ public class AgentFrameworkBuilderExtensionsTests
         var annotation2 = devui2.Resource.Annotations.OfType<AgentServiceAnnotation>().Single();
         Assert.Equal("prefix1", annotation1.EntityIdPrefix);
         Assert.Equal("prefix2", annotation2.EntityIdPrefix);
+    }
+
+    #endregion
+
+    #region ATS Export Tests
+
+    /// <summary>
+    /// Verifies that AddDevUI is exported for Aspire Type System (ATS) usage and that its
+    /// name parameter is marked as a resource name.
+    /// </summary>
+    [Fact]
+    public void AddDevUI_IsExportedWithResourceNameParameter()
+    {
+        // Arrange
+        var method = typeof(AgentFrameworkBuilderExtensions).GetMethod(nameof(AgentFrameworkBuilderExtensions.AddDevUI))!;
+        var nameParameter = method.GetParameters().Single(p => p.Name == "name");
+
+        // Act
+        var exportAttribute = method.GetCustomAttribute<AspireExportAttribute>();
+        var resourceNameAttribute = nameParameter.GetCustomAttribute<ResourceNameAttribute>();
+
+        // Assert
+        Assert.NotNull(exportAttribute);
+        Assert.NotNull(resourceNameAttribute);
+    }
+
+    /// <summary>
+    /// Verifies that WithAgentService is exported for Aspire Type System (ATS) usage.
+    /// </summary>
+    [Fact]
+    public void WithAgentService_IsExported()
+    {
+        // Arrange
+        var method = typeof(AgentFrameworkBuilderExtensions).GetMethod(nameof(AgentFrameworkBuilderExtensions.WithAgentService))!;
+
+        // Act
+        var exportAttribute = method.GetCustomAttribute<AspireExportAttribute>();
+
+        // Assert
+        Assert.NotNull(exportAttribute);
     }
 
     #endregion
